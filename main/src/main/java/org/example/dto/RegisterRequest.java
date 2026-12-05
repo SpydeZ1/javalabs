@@ -21,6 +21,9 @@ public class RegisterRequest {
     @StrongPassword
     private String password;
 
+    @Size(max = 255)
+    private String deviceId;
+
     public String getUsername() {
         return username;
     }
@@ -43,5 +46,13 @@ public class RegisterRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public void setDeviceId(String deviceId) {
+        this.deviceId = deviceId;
     }
 }

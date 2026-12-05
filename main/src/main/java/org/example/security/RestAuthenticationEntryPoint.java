@@ -39,7 +39,10 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
             message = "Неверное имя пользователя или пароль";
         }
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
-        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"translation-api\", charset=\"UTF-8\"");
+        String challenge = JwtAuthenticationFilter.hasBearer(request)
+                ? "Bearer realm=\"translation-api\""
+                : "Basic realm=\"translation-api\", charset=\"UTF-8\"";
+        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, challenge);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         objectMapper.writeValue(response.getWriter(),

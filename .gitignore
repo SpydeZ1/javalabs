@@ -42,3 +42,9 @@ build/
 
 /postman/
 /.postman/
+
+# Locally issued TLS keys and certificate artifacts
+/main/.tls/
+*.p12
+*.pfx
+*.key
