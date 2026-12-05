@@ -23,7 +23,11 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "app.jwt.secret=test-secret-test-secret-test-secret-0123456789",
+        "app.jwt.access-ttl=PT15M",
+        "app.jwt.refresh-ttl=P7D"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 abstract class ApiTestBase {

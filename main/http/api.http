@@ -603,3 +603,89 @@ X-XSRF-TOKEN: {{csrf}}
 DELETE {{baseUrl}}/api/translation-projects/{{draftProjectId}}
 Authorization: Basic {{annaUser}}:{{annaPassword}}
 X-XSRF-TOKEN: {{csrf}}
+
+### 7.1 Вход: получить пару токенов (в БД первая запись ACTIVE)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{annaUser}}",
+  "password": "{{annaPassword}}",
+  "deviceId": "http-client"
+}
+
+> {%
+  client.global.set("access1", response.body.accessToken);
+  client.global.set("refresh1", response.body.refreshToken);
+%}
+
+### 7.2 Защищённый endpoint с access-токеном — 200
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{access1}}
+
+### 7.3 Обмен refresh на новую пару (первая запись USED, вторая ACTIVE)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh1}}"
+}
+
+> {%
+  client.global.set("access2", response.body.accessToken);
+  client.global.set("refresh2", response.body.refreshToken);
+%}
+
+### 7.4 Повторный старый refresh — 401 (первая запись REVOKED, новых строк нет)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh1}}"
+}
+
+### 7.5 Access-токен вместо refresh — 401
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{access2}}"
+}
+
+### 7.6 Неверный пароль при входе — 401
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{annaUser}}",
+  "password": "Wrong#Pass123"
+}
+
+### 7.7 Пустое обязательное поле — 400
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "x"
+}
+
+### 7.8 Регистрация с выдачей пары токенов — 201
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "jwt-demo",
+  "email": "jwt-demo@studio.local",
+  "password": "Tr@nslate2026"
+}
+
+### 7.9 Повторная регистрация — 409
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "jwt-demo",
+  "email": "jwt-demo2@studio.local",
+  "password": "Tr@nslate2026"
+}
